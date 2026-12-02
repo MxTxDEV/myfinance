@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Copy } from "lucide-react";
 import { Msg, field, useAction } from "./form-kit";
-import { deleteMyAccount, newApiToken, removeApiToken, renameMe } from "@/app/(app)/actions";
+import { deleteMyAccount, newApiToken, removeApiToken, renameMe, resetMyData } from "@/app/(app)/actions";
 
 /** Dados da conta: nome, senha, administração e exclusão da conta. */
 export function AccountPanel({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
@@ -14,6 +14,8 @@ export function AccountPanel({ name, email, isAdmin }: { name: string; email: st
   const [confirm, setConfirm] = useState(false);
   const [pw, setPw] = useState(""); const [typed, setTyped] = useState("");
   const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const [resetting, setResetting] = useState(false); const [rPw, setRPw] = useState(""); const [rTyped, setRTyped] = useState("");
+  const [rErr, setRErr] = useState<string | null>(null); const [rBusy, setRBusy] = useState(false);
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">{email}</p>
@@ -24,6 +26,26 @@ export function AccountPanel({ name, email, isAdmin }: { name: string; email: st
       <Msg error={rename.error} done={rename.done} />
       <Link href="/senha" className="rounded-md bg-surface-2 py-3.5 text-center font-semibold">Trocar senha</Link>
       {isAdmin && <Link href="/admin" className="rounded-md bg-accent py-3.5 text-center font-bold text-on-accent">Painel do administrador</Link>}
+      {!resetting ? (
+        <button onClick={() => setResetting(true)} className="rounded-md bg-surface-2 py-3.5 font-semibold">Zerar meus dados (mantém login e conta)</button>
+      ) : (
+        <form className="flex flex-col gap-2 rounded-md bg-expense-bg p-3" role="alertdialog" aria-label="Confirmar zerar dados" onSubmit={async (e) => {
+          e.preventDefault(); setRBusy(true); setRErr(null);
+          const r = await resetMyData(rPw);
+          setRBusy(false);
+          if (!r.ok) return setRErr(r.error);
+          setResetting(false); setRPw(""); setRTyped(""); router.replace("/"); router.refresh();
+        }}>
+          <p className="text-sm font-medium">Apaga contas, lançamentos, cartões, metas, dívidas e bancos vinculados e deixa o app como novo. Seu login e senha continuam. Não dá para desfazer; baixe uma cópia em “Exportar todos os dados” antes, se quiser.</p>
+          <input type="password" value={rPw} onChange={(e) => setRPw(e.target.value)} placeholder="Sua senha" aria-label="Senha para zerar os dados" autoComplete="current-password" className={field} />
+          <input value={rTyped} onChange={(e) => setRTyped(e.target.value)} placeholder="Digite ZERAR" aria-label="Digite ZERAR para confirmar" className={field} />
+          {rErr && <p role="alert" className="text-sm font-medium text-expense">{rErr}</p>}
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setResetting(false)} className="flex-1 rounded-md bg-surface py-3 font-semibold">Cancelar</button>
+            <button disabled={rBusy || rTyped !== "ZERAR" || !rPw} className="flex-1 rounded-md bg-expense py-3 font-bold text-on-accent disabled:opacity-50">{rBusy ? "Zerando…" : "Zerar tudo"}</button>
+          </div>
+        </form>
+      )}
       {!confirm ? (
         <button onClick={() => setConfirm(true)} className="rounded-md bg-expense-bg py-3.5 font-semibold text-expense">Excluir minha conta e meus dados</button>
       ) : (

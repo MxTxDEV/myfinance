@@ -129,6 +129,17 @@ export async function deleteUserAndData(userId: string) {
 }
 
 /**
+ * Zera os dados do usuário (contas, lançamentos, metas, cartões, vínculos bancários…) mas MANTÉM a conta: login, senha, papel e tema.
+ * As categorias padrão são recriadas e o plano financeiro volta ao início. Exige a senha.
+ */
+export async function resetOwnData(userId: string, password: string) {
+  const u = await prismaRaw.profile.findUnique({ where: { id: userId } });
+  if (!u || !(await verifyPassword(password, u.passwordHash))) throw new DomainError("Senha incorreta.");
+  await prismaRaw.$transaction(async (tx) => { await wipeData(tx, userId); await tx.profile.update({ where: { id: userId }, data: { planPrefs: {} } }); }, { timeout: 60_000 });
+  await runAs(userId, () => ensureDefaultCategories());
+}
+
+/**
  * Passa TODOS os dados de outra conta (ex.: a conta do tempo do modo aberto) para o administrador.
  * Só é permitido se a conta do administrador ainda não tem lançamentos (o que ela tem — categorias padrão, contas vazias — é descartado).
  * Os ids não mudam, então todos os vínculos (fatura↔cartão, meta↔conta…) continuam corretos. A conta de origem fica vazia.

@@ -5,7 +5,8 @@ import { dashboard } from "@/server/services/reports";
 import { generateRecurring } from "@/server/services/recurring";
 import { generateNotifications, recentCelebrations, unreadCount } from "@/server/services/notifications";
 import { CelebrationCard } from "@/components/celebration-card";
-import { Bell } from "lucide-react";
+import { Bell, Landmark, Sparkles } from "lucide-react";
+import { listLinks, pluggyConfigured } from "@/server/services/pluggy";
 import { ensureDailyMessage } from "@/server/services/daily";
 import { monthSummary } from "@/server/services/reports";
 import { DailyMessageCard } from "@/components/daily-message";
@@ -47,6 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
     return { day: String(i + 1), income: e?.income ?? 0, expense: e?.expense ?? 0 };
   });
   const noAccounts = d.accounts.length === 0;
+  const showBank = pluggyConfigured() && (await listLinks()).length === 0; // convite ao Open Finance enquanto não há banco vinculado
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,6 +58,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
           <MonthNav month={month} />
         </div>
         <div className="flex items-center">
+          <Link href="/assistente" aria-label="Assistente de IA" className="grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2"><Sparkles className="size-5" /></Link>
           <Link href="/notificacoes" aria-label={unread ? `Notificações: ${unread} não lidas` : "Notificações"} className="relative grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2">
             <Bell className="size-5" />{unread > 0 && <span className="absolute right-2 top-2 size-2.5 rounded-full bg-expense" />}
           </Link>
@@ -72,6 +75,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
           <Empty title="Comece criando sua primeira conta" hint="Cadastre uma conta ou carteira com o saldo atual para registrar receitas e gastos."
             action={<Link href="/perfil" className="rounded-md bg-accent px-5 py-3 font-bold text-on-accent">Criar conta</Link>} />
         </Card>
+      )}
+
+      {showBank && (
+        <Link href="/perfil#open-finance" className="flex items-center gap-3 rounded-md border border-accent/40 bg-surface p-4">
+          <Landmark className="size-6 shrink-0 text-accent" aria-hidden />
+          <span className="min-w-0"><b className="block">Conecte seu banco (Open Finance)</b><span className="text-sm text-muted">Traga contas, cartões e extratos automaticamente, com autorização segura no seu banco.</span></span>
+        </Link>
       )}
 
       <section aria-label="Saldo" className="rounded-lg border border-border bg-surface p-5">

@@ -203,3 +203,19 @@ describe("agendador por usuário", () => {
     delete process.env.VAPID_PUBLIC_KEY; delete process.env.VAPID_PRIVATE_KEY;
   });
 });
+
+describe("zerar dados", () => {
+  it("apaga os dados mas mantém login e recria categorias padrão", async () => {
+    const { resetOwnData } = await import("@/server/services/users");
+    const { hashPassword } = await import("@/server/auth");
+    await tx(s.bank.id, s.food.id);
+    await prismaRaw.profile.update({ where: { id: a.id }, data: { passwordHash: await hashPassword("senha-bem-forte-1") } });
+    await expect(resetOwnData(a.id, "errada")).rejects.toThrow("Senha incorreta");
+    expect(await prisma.transaction.count()).toBe(1);
+    await resetOwnData(a.id, "senha-bem-forte-1");
+    expect(await prisma.transaction.count()).toBe(0);
+    expect(await prisma.account.count()).toBe(0);
+    expect(await prisma.category.count()).toBeGreaterThan(0);
+    expect(await prismaRaw.profile.count({ where: { id: a.id } })).toBe(1);
+  });
+});

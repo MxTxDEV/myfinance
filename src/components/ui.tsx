@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-export function Card({ title, action, children, className = "" }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Card({ title, action, children, className = "", id }: { id?: string; title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-md border border-border bg-surface p-4 ${className}`}>
+    <section id={id} className={`scroll-mt-4 rounded-md border border-border bg-surface p-4 ${className}`}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between"><h2 className="font-bold">{title}</h2>{action}</div>
       )}

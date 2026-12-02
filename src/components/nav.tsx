@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Home, List, Plus, Target, User } from "lucide-react";
+import { BarChart3, Home, List, Plus, Sparkles, Target, User } from "lucide-react";
 import { useQuickAdd } from "./quick-add";
 
 const ITEMS = [
@@ -10,6 +10,8 @@ const ITEMS = [
   { href: "/planejamento", label: "Planejamento", icon: Target },
   { href: "/perfil", label: "Perfil", icon: User },
 ] as const;
+
+const SIDE = [...ITEMS.slice(0, 3), { href: "/assistente", label: "Assistente", icon: Sparkles }, ITEMS[3]];
 
 function active(path: string, href: string) {
   return href === "/" ? path === "/" : path.startsWith(href);
@@ -47,7 +49,7 @@ export function Sidebar({ name }: { name: string }) {
     <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-1 border-r border-border bg-surface p-5 md:flex">
       <div className="mb-6 flex items-center gap-2 text-xl font-bold"><BarChart3 className="size-6 text-accent" aria-hidden />Finance OS</div>
       <nav aria-label="Principal" className="flex flex-col gap-1">
-        {ITEMS.map((it) => (
+        {SIDE.map((it) => (
           <Link key={it.href} href={it.href} aria-current={active(path, it.href) ? "page" : undefined}
             className={`flex items-center gap-3 rounded-md px-3.5 py-3 font-medium ${active(path, it.href) ? "bg-surface-2 text-text" : "text-muted hover:bg-surface-2"}`}>
             <it.icon className="size-5" aria-hidden />{it.label}

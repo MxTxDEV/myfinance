@@ -112,7 +112,7 @@ export default async function Perfil() {
 
       <Card title="Conta"><AccountPanel name={owner.name} email={owner.email} isAdmin={owner.role === "SUPER_ADMIN"} /></Card>
 
-      <Card title="Banco e cartão (Open Finance)">
+      <Card title="Banco e cartão (Open Finance)" id="open-finance">
         <BankPanel configured={pluggyConfigured()} sandbox={process.env.PLUGGY_SANDBOX === "1"} links={links} accounts={accounts.map((a) => ({ id: a.id, name: a.name }))} cards={cards.map((c) => ({ id: c.id, name: c.name }))} />
       </Card>
 

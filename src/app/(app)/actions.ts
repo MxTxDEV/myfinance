@@ -19,6 +19,7 @@ import * as accounts from "@/server/services/users";
 import * as tokens from "@/server/services/apitokens";
 import * as finplan from "@/server/services/plan";
 import * as pluggy from "@/server/services/pluggy";
+import * as assistant from "@/server/services/assistant";
 import { headers } from "next/headers";
 import { pushPrefsSchema } from "@/server/push-prefs";
 import { celebrateNow, ensureSchedule, runTick } from "@/server/services/scheduler";
@@ -110,6 +111,9 @@ export async function deleteMyAccount(password: string) {
   return r;
 }
 
+/** Zera todos os dados do usuário (mantém a conta e o login); exige a senha. */
+export async function resetMyData(password: string) { return run(async () => { const p = await assertOwner(); await accounts.resetOwnData(p.id, password); }); }
+
 /* Open Finance (Pluggy) */
 export async function bankConnectToken() {
   return run(async () => { const p = await assertOwner(); return pluggy.createConnectToken(p.id, (await headers()).get("origin")); }, { revalidate: false });
@@ -127,3 +131,6 @@ export async function savePlan(v: unknown) { return run(async () => { const p = 
 export async function saveFixedExpense(v: Parameters<typeof finplan.addFixedExpense>[0]) { return run(async () => { await finplan.addFixedExpense(v); await rec.generateRecurring(); }); }
 export async function editDebt(id: string, v: Parameters<typeof plan.updateDebt>[1]) { return run(async () => { await plan.updateDebt(id, v); }); }
 export async function removeDebt(id: string) { return run(async () => { await plan.archiveDebt(id); }); }
+
+/* Assistente de IA (somente leitura) */
+export async function askAI(history: assistant.ChatMsg[]) { return run(async () => { const p = await assertOwner(); return assistant.askAssistant(p.id, history.slice(-12)); }, { revalidate: false }); }
