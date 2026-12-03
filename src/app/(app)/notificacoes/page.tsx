@@ -21,7 +21,7 @@ export default async function Notificacoes() {
   await generateNotifications();
   const [items, slots, beat, devices] = await Promise.all([listNotifications(), ensureSchedule(now, prefs), prisma.heartbeat.findUnique({ where: { key: "tick" } }), prisma.pushSubscription.count()]);
   const ageMin = beat ? Math.round((now.getTime() - beat.at.getTime()) / 60_000) : null;
-  const schedulerOk = ageMin !== null && ageMin <= 30;
+  const schedulerOk = ageMin !== null && ageMin <= 75; // agendador a cada 30 min + folga
   const fmt = (t: string) => (prefs.emojis ? t : t.replace(/\p{Extended_Pictographic}️?/gu, "").trim());
 
   return (

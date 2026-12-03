@@ -82,7 +82,7 @@ O que chega no celular (tudo configurável em **Início → sino → Organizar n
 2. No app: **sino → Neste aparelho → Ativar** (no iPhone, só com o app instalado na Tela de Início, iOS 16.4+). Use os botões de teste (Gastar / Investir / Vencimento).
 3. **Agendador (obrigatório para os horários aleatórios).** O plano Hobby da Vercel só agenda 1 vez por dia, então use o cron-job.org (grátis):
    - Crie conta em cron-job.org → **Create cronjob**.
-   - **URL:** `https://SEU-APP.vercel.app/api/cron/tick` · **Schedule:** *Every 5 minutes*.
+   - **URL:** `https://SEU-APP.vercel.app/api/cron/tick` · **Schedule:** *Every 30 minutes*.
    - Aba **Advanced → Headers:** nome `Authorization`, valor `Bearer <seu CRON_SECRET>`.
    - Salve e clique **Test run**: deve responder `200` com `{"ok":true,…}`. Em **Notificações → Agendador** o app mostra “Ativo — última verificação há X min” (ou avisa que parou).
    O fuso (Brasília) é tratado no servidor; o `vercel.json` mantém uma chamada diária como reserva.

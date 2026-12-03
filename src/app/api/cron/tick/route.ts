@@ -4,7 +4,7 @@ import { runTickAll } from "@/server/services/scheduler";
 export const dynamic = "force-dynamic";
 
 /**
- * Chame a cada ~5 minutos (cron-job.org) — e 1x/dia pelo Vercel Cron como reserva.
+ * Chame a cada ~30 minutos (cron-job.org; menos chamadas poupam o plano gratuito do Neon) — e 1x/dia pelo Vercel Cron como reserva.
  * Header: Authorization: Bearer <CRON_SECRET>
  * Atende todos os usuários com notificações ativadas, cada um no seu próprio contexto.
  */

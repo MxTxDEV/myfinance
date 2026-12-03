@@ -49,10 +49,10 @@ export function SchedulerStatus({ keysOk, devices, schedulerOk, ageLabel }: { ke
       {!schedulerOk && (
         <div className="rounded-md bg-surface-2 p-3 text-sm">
           <p className="font-semibold">Por isso nada chega sozinho.</p>
-          <p className="mt-1">O celular só recebe quando o <b>servidor</b> manda a notificação. Quem manda é o agendador: um relógio externo que acorda o servidor a cada 5 minutos. Sem ele, só chegam os testes manuais — mesmo com o app fechado e o celular bloqueado (isso já funciona).</p>
+          <p className="mt-1">O celular só recebe quando o <b>servidor</b> manda a notificação. Quem manda é o agendador: um relógio externo que acorda o servidor a cada 30 minutos. Sem ele, só chegam os testes manuais — mesmo com o app fechado e o celular bloqueado (isso já funciona).</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             <li>Crie uma conta grátis em <b>cron-job.org</b> e clique em <b>Create cronjob</b>.</li>
-            <li>Em URL, cole o endereço abaixo e em Schedule escolha <b>Every 5 minutes</b>.</li>
+            <li>Em URL, cole o endereço abaixo e em Schedule escolha <b>Every 30 minutes</b>.</li>
             <li>Em Advanced → Headers: nome <code>Authorization</code>, valor <code>Bearer</code> + espaço + o seu <code>CRON_SECRET</code> (o mesmo da Vercel).</li>
             <li>Salve e clique em <b>Test run</b>.</li>
           </ol>
