@@ -55,6 +55,22 @@ export async function createConnectToken(userId: string, origin: string | null) 
   return { accessToken: r.accessToken };
 }
 
+/**
+ * Id do conector "MeuPluggy" (o app gratuito da Pluggy onde a própria pessoa liga seus bancos: Nubank, Inter, PicPay, Sicoob…).
+ * Devolve null se a consulta falhar ou não achar: nesse caso o widget abre normal e a pessoa busca "MeuPluggy".
+ */
+export async function findMeuPluggyConnectorId(): Promise<number | null> {
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z]/g, "");
+  for (const q of ["MeuPluggy", "Meu Pluggy"]) {
+    try {
+      const r = await api<{ results?: { id: number; name?: string }[] }>(`/connectors?name=${encodeURIComponent(q)}`);
+      const hit = (r.results ?? []).find((c) => c.name && norm(c.name) === "meupluggy");
+      if (hit) return hit.id;
+    } catch { /* tenta o próximo / cai no widget normal */ }
+  }
+  return null;
+}
+
 interface PItem { id: string; status?: string; clientUserId?: string | null; connector?: { name?: string } }
 interface PAccount { id: string; type: "BANK" | "CREDIT"; subtype?: string; name: string; marketingName?: string | null; balance?: number | null; creditData?: { creditLimit?: number | null; balanceCloseDate?: string | null; balanceDueDate?: string | null } | null }
 

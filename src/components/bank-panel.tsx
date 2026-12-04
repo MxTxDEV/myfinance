@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Landmark, RefreshCw } from "lucide-react";
 import { field } from "./form-kit";
-import { bankConnectToken, bankMap, bankRegister, bankSync, bankUnlink, bankUnmap } from "@/app/(app)/actions";
+import { bankConnectToken, bankMap, bankMeuPluggyId, bankRegister, bankSync, bankUnlink, bankUnmap } from "@/app/(app)/actions";
 
 interface LinkAccount { id: string; name: string; kind: "ACCOUNT" | "CARD"; accountId: string | null; cardId: string | null; balance: number | null }
 interface Link { id: string; connector: string; status: string; lastSyncAt: string | null; lastError: string | null; accounts: LinkAccount[] }
@@ -29,15 +29,18 @@ export function BankPanel({ configured, sandbox, links, accounts, cards }: { con
     setBusy(null);
   };
 
-  async function connect() {
+  async function connect(viaMeuPluggy = false) {
     setBusy("connect"); setErr(null); setMsg(null);
     await cleanup(); // uma conexão por vez: descarta o widget anterior (o SDK não reabre sobre um já criado)
     try {
       const t = await bankConnectToken();
       if (!t.ok || !t.data) { setErr(t.ok ? "Resposta inesperada" : t.error); setBusy(null); return; }
+      let selectedConnectorId: number | undefined;
+      if (viaMeuPluggy) { const m = await bankMeuPluggyId(); if (m.ok && m.data?.id) selectedConnectorId = m.data.id; else setMsg("Na lista que abrir, busque por “MeuPluggy”."); }
       const { PluggyConnect } = await import("pluggy-connect-sdk");
       const widget = new PluggyConnect({
         connectToken: t.data.accessToken,
+        ...(selectedConnectorId ? { selectedConnectorId } : {}),
         includeSandbox: sandbox, // só com PLUGGY_SANDBOX=1: bancos de teste, sem dinheiro real
         onSuccess: async (data: { item: { id: string } }) => {
           const r = await bankRegister(data.item.id);
@@ -100,7 +103,15 @@ export function BankPanel({ configured, sandbox, links, accounts, cards }: { con
       ))}
       {msg && <p role="status" className="text-sm font-medium text-income">{msg}</p>}
       {err && <p role="alert" className="text-sm font-medium text-expense">{err}</p>}
-      <button disabled={!!busy} onClick={connect} className="rounded-md bg-accent py-3.5 font-bold text-on-accent disabled:opacity-60">{busy === "connect" ? "Abrindo…" : links.length ? "Conectar outro banco" : "Conectar meu banco"}</button>
+      <button disabled={!!busy} onClick={() => connect(true)} className="rounded-md bg-accent py-3.5 font-bold text-on-accent disabled:opacity-60">{busy === "connect" ? "Abrindo…" : "Conectar pelo MeuPluggy (Nubank, Inter, PicPay, Sicoob…)"}</button>
+      <button disabled={!!busy} onClick={() => connect(false)} className="rounded-md bg-surface-2 py-3 font-semibold disabled:opacity-60">{links.length ? "Conectar outro banco (lista completa)" : "Ver lista de bancos"}</button>
+      <details className="rounded-md bg-surface-2 p-3 text-sm"><summary className="cursor-pointer font-semibold">Não acha o seu banco?</summary>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted">
+          <li>Nenhum app liga todos os bancos sozinho. O caminho gratuito é o <b>MeuPluggy</b> (meu.pluggy.ai): lá você liga cada banco (Nubank, Inter, PicPay, Sicoob) uma vez.</li>
+          <li>Aqui, toque em <b>Conectar pelo MeuPluggy</b>, entre com a mesma conta do MeuPluggy e autorize.</li>
+          <li>Os bancos que você ligou lá aparecem em seguida; escolha onde cada conta/cartão entra e toque em Sincronizar.</li>
+        </ol>
+      </details>
       <p className="text-xs text-muted">Dica: para conta já existente no app, escolha “Usar” — lançamentos iguais que você já digitou não são duplicados. Para começar do zero com o saldo do banco, escolha “Criar”.</p>
     </div>
   );

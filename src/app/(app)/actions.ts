@@ -118,6 +118,7 @@ export async function resetMyData(password: string) { return run(async () => { c
 export async function bankConnectToken() {
   return run(async () => { const p = await assertOwner(); return pluggy.createConnectToken(p.id, (await headers()).get("origin")); }, { revalidate: false });
 }
+export async function bankMeuPluggyId() { return run(async () => { await assertOwner(); return { id: await pluggy.findMeuPluggyConnectorId() }; }, { revalidate: false }); }
 export async function bankRegister(itemId: string) {
   return run(async () => { const p = await assertOwner(); const id = await pluggy.registerItem(p.id, itemId); return { id }; });
 }

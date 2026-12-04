@@ -17,3 +17,6 @@
 - O modelo de cobrança/limites do plano gratuito da Pluggy muda; confira no dashboard. A renovação do consentimento do Open Finance é periódica (o status do vínculo aparece em caso de erro).
 - Faturas: as compras entram como compras do cartão (o app monta a fatura pelas regras de fechamento do cartão criado/ligado); parcelas chegam como lançamentos individuais com "(n/N)".
 - Ainda não há reconciliação de saldo automática depois da primeira sincronização.
+
+## Bancos que não aparecem (Nubank, Inter, PicPay, Sicoob…)
+Nenhum app liga todos os bancos sozinho. Para uso pessoal, o caminho é o **MeuPluggy** (meu.pluggy.ai): a pessoa liga cada banco lá e, no app, toca em **Conectar pelo MeuPluggy**. O app procura o conector "MeuPluggy" na API (`GET /connectors?name=`) e abre o widget direto nele (`selectedConnectorId`); se não achar, abre a lista normal e orienta a buscar "MeuPluggy". Os bancos disponíveis dependem do que a conta Pluggy do administrador tem habilitado.
