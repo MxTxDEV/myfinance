@@ -12,7 +12,7 @@ async function main() {
   const { SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD: pw, SUPERADMIN_NAME, SUPERADMIN_FORCE_RESET, SUPERADMIN_MUST_CHANGE } = process.env;
   const email = SUPERADMIN_EMAIL?.trim().toLowerCase();
   if (!email || !pw) { console.log("bootstrap-admin: SUPERADMIN_EMAIL/SUPERADMIN_PASSWORD não definidos — nada a fazer."); return; }
-  if (pw.length < 10) throw new Error("SUPERADMIN_PASSWORD precisa ter ao menos 10 caracteres");
+  if (pw.length < 10) { console.error("bootstrap-admin: SUPERADMIN_PASSWORD precisa ter ao menos 10 caracteres — administrador NÃO alterado (o deploy segue)."); return; }
   const mustChangePassword = SUPERADMIN_MUST_CHANGE !== "0";
   const force = SUPERADMIN_FORCE_RESET === "1";
 
